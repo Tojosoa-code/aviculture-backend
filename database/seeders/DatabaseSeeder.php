@@ -2,24 +2,82 @@
 
 namespace Database\Seeders;
 
+use App\Models\Exploitation;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $fermeA = Exploitation::create([
+            'nom' => 'Ferme Soa',
+            'localisation' => 'Antsirabe',
+            'capacite' => 2000,
+        ]);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $fermeB = Exploitation::create([
+            'nom' => 'Ferme Tiana',
+            'localisation' => 'Mahajanga',
+            'capacite' => 1500,
+        ]);
+
+        $batimentA = $fermeA->batiments()->create([
+            'code' => 'B1',
+            'nom' => 'Poulailler A',
+            'capacite' => 600,
+        ]);
+
+        $batimentB = $fermeB->batiments()->create([
+            'code' => 'B1',
+            'nom' => 'Poulailler 1',
+            'capacite' => 500,
+        ]);
+
+        $batimentA->lots()->create([
+            'nom' => 'Lot Soa 01',
+            'date_debut' => '2026-12-01',
+            'date_fin_prevue' => '2027-01-15',
+            'effectif_initial' => 500,
+        ]);
+
+        $batimentB->lots()->create([
+            'nom' => 'Lot Tiana 01',
+            'date_debut' => '2026-12-03',
+            'date_fin_prevue' => '2027-01-20',
+            'effectif_initial' => 400,
+        ]);
+
+        User::create([
+            'name' => 'Admin Soa',
+            'email' => 'admin@soa.test',
+            'password' => 'password',
+            'role' => 'administrateur',
+            'exploitation_id' => $fermeA->id,
+        ]);
+
+        User::create([
+            'name' => 'Responsable Soa',
+            'email' => 'responsable@soa.test',
+            'password' => 'password',
+            'role' => 'responsable',
+            'exploitation_id' => $fermeA->id,
+        ]);
+
+        User::create([
+            'name' => 'Technicien Soa',
+            'email' => 'technicien@soa.test',
+            'password' => 'password',
+            'role' => 'technicien',
+            'exploitation_id' => $fermeA->id,
+        ]);
+
+        User::create([
+            'name' => 'Responsable Tiana',
+            'email' => 'responsable@tiana.test',
+            'password' => 'password',
+            'role' => 'responsable',
+            'exploitation_id' => $fermeB->id,
         ]);
     }
 }
