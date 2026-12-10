@@ -8,6 +8,8 @@ use App\Http\Resources\VaccinationResource;
 use App\Models\Lot;
 use App\Services\VaccinationService;
 use Illuminate\Support\Facades\Gate;
+use App\Http\Requests\RealiserVaccinationRequest;
+use App\Models\Vaccination;
 
 class VaccinationController extends Controller
 {
@@ -29,6 +31,17 @@ class VaccinationController extends Controller
             $lot,
             (int) $request->validated('intrant_id'),
             (int) $request->validated('age_prevu_jours'),
+        );
+
+        return new VaccinationResource($vaccination->load('intrant'));
+    }
+
+    public function realiser(RealiserVaccinationRequest $request, Vaccination $vaccination, VaccinationService $service)
+    {
+        $vaccination = $service->realiser(
+            $vaccination,
+            $request->user(),
+            (float) $request->validated('quantite'),
         );
 
         return new VaccinationResource($vaccination->load('intrant'));

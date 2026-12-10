@@ -19,4 +19,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/intrants/{intrant}/mouvements', [MouvementStockController::class, 'store']);
     Route::get('/lots/{lot}/vaccinations', [VaccinationController::class, 'index']);
     Route::post('/lots/{lot}/vaccinations', [VaccinationController::class, 'store']);
+    Route::post('/vaccinations/{vaccination}/realiser', [VaccinationController::class, 'realiser']);
 });
