@@ -12,6 +12,8 @@ use Illuminate\Validation\ValidationException;
 
 class StockService
 {
+  public function __construct(private DashboardService $dashboard) {}
+
   public function enregistrer(
     Intrant $intrant,
     TypeMouvement $type,
@@ -44,6 +46,8 @@ class StockService
       if ($ancien > $seuil && $nouveau <= $seuil) {
         StockCritique::dispatch($intrant);
       }
+
+      DB::afterCommit(fn() => $this->dashboard->invalider($intrant->exploitation_id));
 
       return $mouvement;
     });

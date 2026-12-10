@@ -12,16 +12,23 @@ use Illuminate\Validation\ValidationException;
 
 class VaccinationService
 {
-  public function __construct(private StockService $stock) {}
+  public function __construct(
+    private StockService $stock,
+    private DashboardService $dashboard,
+  ) {}
 
   public function programmer(Lot $lot, int $intrantId, int $ageJours): Vaccination
   {
-    return $lot->vaccinations()->create([
+    $vaccination = $lot->vaccinations()->create([
       'intrant_id' => $intrantId,
       'age_prevu_jours' => $ageJours,
       'date_limite' => $lot->date_debut->copy()->addDays($ageJours),
       'statut' => 'prevu',
     ]);
+
+    DB::afterCommit(fn() => $this->dashboard->invalider($lot->batiment->exploitation_id));
+
+    return $vaccination;
   }
 
   public function realiser(Vaccination $vaccination, User $user, float $quantite): Vaccination
@@ -57,6 +64,8 @@ class VaccinationService
         'date_realisee' => now()->toDateString(),
         'statut' => 'fait',
       ]);
+
+      DB::afterCommit(fn() => $this->dashboard->invalider($vaccination->lot->batiment->exploitation_id));
 
       return $vaccination;
     });
