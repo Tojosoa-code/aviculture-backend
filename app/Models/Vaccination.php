@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 class Vaccination extends Model
 {
@@ -38,5 +39,16 @@ class Vaccination extends Model
     public function activite(): BelongsTo
     {
         return $this->belongsTo(Activite::class);
+    }
+
+    protected function etat(): Attribute
+    {
+        return Attribute::get(function () {
+            if ($this->date_realisee) {
+                return $this->date_realisee->gt($this->date_limite) ? 'fait_en_retard' : 'fait';
+            }
+
+            return now()->startOfDay()->gt($this->date_limite) ? 'en_retard' : 'a_venir';
+        });
     }
 }
