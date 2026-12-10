@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\TypeMouvement;
+use App\Events\StockCritique;
 use App\Models\Activite;
 use App\Models\Intrant;
 use App\Models\MouvementStock;
@@ -20,7 +21,8 @@ class StockService
     return DB::transaction(function () use ($intrant, $type, $quantite, $activite) {
       $intrant = Intrant::whereKey($intrant->id)->lockForUpdate()->firstOrFail();
 
-      $nouveau = round((float) $intrant->quantite_disponible + $type->signe() * $quantite, 2);
+      $ancien = (float) $intrant->quantite_disponible;
+      $nouveau = round($ancien + $type->signe() * $quantite, 2);
 
       if ($nouveau < 0) {
         throw ValidationException::withMessages([
@@ -30,12 +32,20 @@ class StockService
 
       $intrant->update(['quantite_disponible' => $nouveau]);
 
-      return $intrant->mouvementStocks()->create([
+      $mouvement = $intrant->mouvementStocks()->create([
         'activite_id' => $activite?->id,
         'date' => now()->toDateString(),
         'type' => $type,
         'quantite' => $quantite,
       ]);
+
+      $seuil = (float) $intrant->seuil_minimum;
+
+      if ($ancien > $seuil && $nouveau <= $seuil) {
+        StockCritique::dispatch($intrant);
+      }
+
+      return $mouvement;
     });
   }
 }

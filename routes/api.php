@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\LotController;
 use App\Http\Controllers\Api\IntrantController;
 use App\Http\Controllers\Api\MouvementStockController;
 use App\Http\Controllers\Api\VaccinationController;
+use App\Http\Controllers\Api\NotificationController;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 
@@ -20,4 +21,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/lots/{lot}/vaccinations', [VaccinationController::class, 'index']);
     Route::post('/lots/{lot}/vaccinations', [VaccinationController::class, 'store']);
     Route::post('/vaccinations/{vaccination}/realiser', [VaccinationController::class, 'realiser']);
+    Route::get('/notifications', [NotificationController::class, 'index']);
 });
