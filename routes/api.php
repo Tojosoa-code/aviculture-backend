@@ -3,6 +3,8 @@
 use App\Http\Controllers\Api\AuthController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\LotController;
+use App\Http\Controllers\Api\IntrantController;
+use App\Http\Controllers\Api\MouvementStockController;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 
@@ -12,4 +14,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/lots', [LotController::class, 'index']);
     Route::get('/lots/{lot}', [LotController::class, 'show']);
     Route::post('/lots', [LotController::class, 'store']);
+    Route::get('/intrants', [IntrantController::class, 'index']);
+    Route::post('/intrants/{intrant}/mouvements', [MouvementStockController::class, 'store']);
 });

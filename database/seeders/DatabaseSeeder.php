@@ -54,6 +54,22 @@ class DatabaseSeeder extends Seeder
             'capacite' => 100,
         ]);
 
+        $fermeA->intrants()->create([
+            'nom' => 'Aliment démarrage',
+            'categorie' => 'aliment',
+            'unite' => 'kg',
+            'quantite_disponible' => 0,
+            'seuil_minimum' => 50,
+        ]);
+
+        $fermeA->intrants()->create([
+            'nom' => 'Vaccin exemple',
+            'categorie' => 'vaccin',
+            'unite' => 'dose',
+            'quantite_disponible' => 0,
+            'seuil_minimum' => 100,
+        ]);
+
         User::create([
             'name' => 'Admin Soa',
             'email' => 'admin@soa.test',

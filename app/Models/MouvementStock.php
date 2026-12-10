@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Enums\TypeMouvement;
 
 class MouvementStock extends Model
 {
@@ -14,6 +15,7 @@ class MouvementStock extends Model
         return [
             'date' => 'date',
             'quantite' => 'decimal:2',
+            'type' => TypeMouvement::class,
         ];
     }
 
