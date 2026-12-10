@@ -11,4 +11,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/lots', [LotController::class, 'index']);
     Route::get('/lots/{lot}', [LotController::class, 'show']);
+    Route::post('/lots', [LotController::class, 'store']);
 });

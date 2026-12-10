@@ -12,6 +12,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Laravel\Sanctum\HasApiTokens;
+use App\Enums\Role;
 
 #[Fillable(['name', 'email', 'password', 'exploitation_id', 'role'])]
 #[Hidden(['password', 'remember_token'])]
@@ -29,6 +30,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => Role::class,
         ];
     }
 
@@ -40,5 +42,10 @@ class User extends Authenticatable
     public function activites(): HasMany
     {
         return $this->hasMany(Activite::class);
+    }
+
+    public function hasRole(Role ...$roles): bool
+    {
+        return in_array($this->role, $roles, true);
     }
 }

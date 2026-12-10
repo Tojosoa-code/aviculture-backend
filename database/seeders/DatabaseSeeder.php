@@ -48,6 +48,12 @@ class DatabaseSeeder extends Seeder
             'effectif_initial' => 400,
         ]);
 
+        $fermeA->batiments()->create([
+            'code' => 'B2',
+            'nom' => 'Poulailler B',
+            'capacite' => 100,
+        ]);
+
         User::create([
             'name' => 'Admin Soa',
             'email' => 'admin@soa.test',
