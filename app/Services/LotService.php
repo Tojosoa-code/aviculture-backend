@@ -18,6 +18,12 @@ class LotService
         ->lockForUpdate()
         ->firstOrFail();
 
+      if ($batiment->etat !== 'actif') {
+        throw ValidationException::withMessages([
+          'batiment_id' => ['Ce bâtiment est hors service.'],
+        ]);
+      }
+
       if ($data['effectif_initial'] > $batiment->capacite) {
         throw ValidationException::withMessages([
           'effectif_initial' => ["L'effectif dépasse la capacité du bâtiment ({$batiment->capacite})."],

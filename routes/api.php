@@ -12,6 +12,8 @@ use App\Http\Controllers\Api\DepenseController;
 use App\Http\Controllers\Api\RecetteController;
 use App\Http\Controllers\Api\ActiviteController;
 use App\Http\Controllers\Api\ProductionController;
+use App\Http\Controllers\Api\BatimentController;
+use App\Http\Controllers\Api\UtilisateurController;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 
@@ -36,4 +38,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/lots/{lot}/activites', [ActiviteController::class, 'store']);
     Route::get('/lots/{lot}/productions', [ProductionController::class, 'index']);
     Route::post('/lots/{lot}/productions', [ProductionController::class, 'store']);
+    Route::get('/batiments', [BatimentController::class, 'index']);
+    Route::post('/batiments', [BatimentController::class, 'store']);
+    Route::patch('/batiments/{batiment}', [BatimentController::class, 'update']);
+    Route::get('/utilisateurs', [UtilisateurController::class, 'index']);
+    Route::post('/utilisateurs', [UtilisateurController::class, 'store']);
+    Route::patch('/utilisateurs/{user}', [UtilisateurController::class, 'update']);
 });
