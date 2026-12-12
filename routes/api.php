@@ -8,6 +8,8 @@ use App\Http\Controllers\Api\MouvementStockController;
 use App\Http\Controllers\Api\VaccinationController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\TableauDeBordController;
+use App\Http\Controllers\Api\DepenseController;
+use App\Http\Controllers\Api\RecetteController;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 
@@ -24,4 +26,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/vaccinations/{vaccination}/realiser', [VaccinationController::class, 'realiser']);
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::get('/tableau-de-bord', TableauDeBordController::class);
+    Route::get('/depenses', [DepenseController::class, 'index']);
+    Route::post('/depenses', [DepenseController::class, 'store']);
+    Route::get('/recettes', [RecetteController::class, 'index']);
+    Route::post('/recettes', [RecetteController::class, 'store']);
 });
