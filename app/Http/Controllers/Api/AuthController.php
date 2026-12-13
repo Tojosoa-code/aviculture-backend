@@ -30,15 +30,13 @@ class AuthController extends Controller
 
         return response()->json([
             'token' => $token,
-            'user' => $user->only(['id', 'name', 'email', 'role', 'exploitation_id']),
+            'user' => $this->profil($user),
         ]);
     }
 
     public function me(Request $request): JsonResponse
     {
-        return response()->json(
-            $request->user()->only(['id', 'name', 'email', 'role', 'exploitation_id'])
-        );
+        return response()->json($this->profil($request->user()));
     }
 
     public function logout(Request $request): JsonResponse
@@ -46,5 +44,11 @@ class AuthController extends Controller
         $request->user()->currentAccessToken()->delete();
 
         return response()->json(['message' => 'Déconnecté.']);
+    }
+
+    private function profil(User $user): array
+    {
+        return $user->only(['id', 'name', 'email', 'role', 'exploitation_id'])
+            + ['exploitation' => $user->exploitation?->nom];
     }
 }
