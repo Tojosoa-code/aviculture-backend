@@ -30,6 +30,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/lots/{lot}/vaccinations', [VaccinationController::class, 'store']);
     Route::post('/vaccinations/{vaccination}/realiser', [VaccinationController::class, 'realiser']);
     Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markAsRead']);
     Route::get('/tableau-de-bord', TableauDeBordController::class);
     Route::get('/depenses', [DepenseController::class, 'index']);
     Route::post('/depenses', [DepenseController::class, 'store']);

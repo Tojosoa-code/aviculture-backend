@@ -98,6 +98,52 @@ class DashboardService
       ->values()
       ->all();
 
+    // Tendance réelle sur les six derniers mois pour alimenter le graphique du dashboard.
+    // Les agrégats sont calculés ici (et mis en cache avec le reste du tableau de bord),
+    // plutôt que d'utiliser des chiffres fictifs côté navigateur.
+    $debutTendance = now()->startOfMonth()->subMonths(5)->toDateString();
+    $finTendance = now()->endOfMonth()->toDateString();
+    $mois = collect(range(0, 5))->map(function ($decalage) {
+      $date = now()->startOfMonth()->subMonths(5 - $decalage);
+      return [
+        'mois' => $date->format('Y-m'),
+        'label' => ucfirst($date->locale('fr')->isoFormat('MMM')),
+        'depenses' => 0.0,
+        'recettes' => 0.0,
+      ];
+    })->keyBy('mois');
+
+    $exploitation->depenses()
+      ->whereBetween('date', [$debutTendance, $finTendance])
+      ->get(['date', 'montant'])
+      ->each(function ($ligne) use ($mois) {
+        $cle = $ligne->date->format('Y-m');
+        if ($mois->has($cle)) {
+          $moisCourant = $mois->get($cle);
+          $moisCourant['depenses'] += (float) $ligne->montant;
+          $mois->put($cle, $moisCourant);
+        }
+      });
+
+    Recette::whereHas('lot.batiment', $deLaFerme)
+      ->whereBetween('date', [$debutTendance, $finTendance])
+      ->get(['date', 'montant'])
+      ->each(function ($ligne) use ($mois) {
+        $cle = $ligne->date->format('Y-m');
+        if ($mois->has($cle)) {
+          $moisCourant = $mois->get($cle);
+          $moisCourant['recettes'] += (float) $ligne->montant;
+          $mois->put($cle, $moisCourant);
+        }
+      });
+
+    $tendanceMensuelle = $mois->values()->map(fn ($ligne) => [
+      'mois' => $ligne['mois'],
+      'label' => $ligne['label'],
+      'depenses' => round($ligne['depenses'], 2),
+      'recettes' => round($ligne['recettes'], 2),
+    ])->all();
+
     return [
       'batiments' => $exploitation->batiments()->count(),
       'lots_actifs' => $exploitation->lots()->where('lots.statut', 'en_cours')->count(),
@@ -113,6 +159,7 @@ class DashboardService
         'marge' => $recettes - $depenses,
       ],
       'marge_par_lot' => $margeParLot,
+      'tendance_mensuelle' => $tendanceMensuelle,
       'taux_vaccinations_dans_les_delais' => $suivies->isEmpty()
         ? null
         : round($aTemps / $suivies->count() * 100, 1),

@@ -15,7 +15,7 @@ class TableauDeBordController extends Controller
         $stats = $dashboard->statistiques($user->exploitation_id);
 
         if (! $user->hasRole(Role::Administrateur, Role::Responsable)) {
-            unset($stats['finances'], $stats['marge_par_lot']);
+            unset($stats['finances'], $stats['marge_par_lot'], $stats['tendance_mensuelle']);
         }
 
         return response()->json($stats);

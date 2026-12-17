@@ -1,0 +1,13 @@
+CORRECTIFS BACKEND — AVICULTURE
+
+1. Extrayez ce ZIP dans le dossier racine de votre projet Laravel existant (celui qui contient artisan).
+2. Acceptez le remplacement des 4 fichiers, en conservant leur arborescence.
+3. Exécutez : php artisan optimize:clear
+4. Aucun migrate n'est nécessaire pour ces correctifs.
+
+IMPORTANT : ce ZIP est un correctif partiel, pas un backend complet. Ne supprimez pas votre projet actuel. Conservez votre fichier .env et surtout votre APP_KEY : la clé sert à vérifier les signatures HMAC du registre cryptographique.
+
+Changements :
+- Tendance financière réelle sur les six derniers mois dans le tableau de bord.
+- Masquage de cette tendance pour le rôle technicien.
+- Route PATCH /api/notifications/{id}/read, limitée aux notifications du compte connecté.

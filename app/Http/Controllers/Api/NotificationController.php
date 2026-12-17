@@ -23,4 +23,14 @@ class NotificationController extends Controller
 
         return response()->json($notifications);
     }
+
+    public function markAsRead(Request $request, string $notification)
+    {
+        // La relation notifications() garantit qu'un utilisateur ne peut marquer
+        // comme lue qu'une notification qui lui appartient.
+        $item = $request->user()->notifications()->whereKey($notification)->firstOrFail();
+        $item->markAsRead();
+
+        return response()->json(['message' => 'Notification marquée comme lue.']);
+    }
 }
