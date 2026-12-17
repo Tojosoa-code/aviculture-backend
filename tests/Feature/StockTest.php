@@ -59,4 +59,39 @@ class StockTest extends ApiTestCase
             ->assertCreated();
         Event::assertDispatched(StockCritique::class);
     }
+
+    public function test_un_utilisateur_peut_consulter_l_historique_des_mouvements_de_son_intrant(): void
+    {
+        $this->connecte('responsable@soa.test');
+        $vaccin = $this->vaccin();
+
+        $reponse = $this->getJson("/api/intrants/{$vaccin->id}/mouvements")
+            ->assertOk()
+            ->assertJsonStructure([
+                'data' => [[
+                    'id', 'intrant_id', 'type', 'quantite', 'date', 'activite',
+                ]],
+                'meta' => ['current_page', 'last_page', 'per_page', 'total'],
+            ]);
+
+        $this->assertGreaterThanOrEqual(2, count($reponse->json('data')));
+        $this->assertSame('consommation', $reponse->json('data.0.type'));
+        $this->assertSame('Lot Soa 01', $reponse->json('data.0.activite.lot'));
+    }
+
+    public function test_un_utilisateur_ne_peut_pas_consulter_l_historique_d_un_intrant_d_une_autre_ferme(): void
+    {
+        $this->connecte('responsable@soa.test');
+        $fermeTiana = \App\Models\Exploitation::where('nom', 'Ferme Tiana')->firstOrFail();
+        $intrantTiana = $fermeTiana->intrants()->create([
+            'nom' => 'Aliment Tiana',
+            'categorie' => 'aliment',
+            'unite' => 'kg',
+            'quantite_disponible' => 100,
+            'seuil_minimum' => 20,
+        ]);
+
+        $this->getJson("/api/intrants/{$intrantTiana->id}/mouvements")
+            ->assertForbidden();
+    }
 }

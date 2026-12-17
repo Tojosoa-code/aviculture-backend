@@ -24,6 +24,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/lots/{lot}', [LotController::class, 'show']);
     Route::post('/lots', [LotController::class, 'store']);
     Route::get('/intrants', [IntrantController::class, 'index']);
+    Route::get('/intrants/{intrant}/mouvements', [MouvementStockController::class, 'index']);
     Route::post('/intrants/{intrant}/mouvements', [MouvementStockController::class, 'store']);
     Route::get('/lots/{lot}/vaccinations', [VaccinationController::class, 'index']);
     Route::post('/lots/{lot}/vaccinations', [VaccinationController::class, 'store']);
@@ -45,3 +46,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/utilisateurs', [UtilisateurController::class, 'store']);
     Route::patch('/utilisateurs/{user}', [UtilisateurController::class, 'update']);
 });
+
+require __DIR__.'/registre.php';

@@ -15,6 +15,17 @@ class MouvementStockResource extends JsonResource
             'type' => $this->type->value,
             'quantite' => (float) $this->quantite,
             'date' => $this->date->toDateString(),
+            'activite' => $this->whenLoaded('activite', function ($activite) {
+                if (! $activite) {
+                    return null;
+                }
+
+                return [
+                    'type' => $activite->type,
+                    'description' => $activite->description,
+                    'lot' => $activite->lot?->nom,
+                ];
+            }),
         ];
     }
 }
