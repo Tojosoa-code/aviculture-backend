@@ -10,7 +10,8 @@ class StoreProductionRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()->can('view', $this->route('lot'));
+        return $this->user()->can('view', $this->route('lot'))
+            && $this->route('lot')->statut === 'en_cours';
     }
 
     public function rules(): array

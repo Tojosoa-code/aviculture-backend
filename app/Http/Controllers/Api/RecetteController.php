@@ -28,6 +28,13 @@ class RecetteController extends Controller
         return RecetteResource::collection($recettes);
     }
 
+    public function annuler(Request $request, Recette $recette, FinanceService $finances)
+    {
+        Gate::authorize('gerer-finances');
+        $data = $request->validate(['motif' => ['required', 'string', 'min:5', 'max:1000']]);
+        return new RecetteResource($finances->annulerRecette($recette, $request->user(), $data['motif']));
+    }
+
     public function store(StoreRecetteRequest $request, FinanceService $finances)
     {
         $recette = $finances->enregistrerRecette($request->user(), $request->validated());

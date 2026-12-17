@@ -44,6 +44,10 @@ class Vaccination extends Model
     protected function etat(): Attribute
     {
         return Attribute::get(function () {
+            if ($this->statut === 'annule') {
+                return 'annule';
+            }
+
             if ($this->date_realisee) {
                 return $this->date_realisee->gt($this->date_limite) ? 'fait_en_retard' : 'fait';
             }

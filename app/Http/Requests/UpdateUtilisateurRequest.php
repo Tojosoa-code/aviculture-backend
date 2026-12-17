@@ -19,6 +19,7 @@ class UpdateUtilisateurRequest extends FormRequest
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'password' => ['sometimes', 'required', 'string', 'min:8'],
             'role' => ['sometimes', 'required', Rule::enum(Role::class)],
+            'actif' => ['sometimes', 'required', 'boolean'],
         ];
     }
 }

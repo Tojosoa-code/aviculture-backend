@@ -39,6 +39,13 @@ class DepenseController extends Controller
         return DepenseResource::collection($depenses);
     }
 
+    public function annuler(Request $request, \App\Models\Depense $depense, FinanceService $finances)
+    {
+        Gate::authorize('gerer-finances');
+        $data = $request->validate(['motif' => ['required', 'string', 'min:5', 'max:1000']]);
+        return new DepenseResource($finances->annulerDepense($depense, $request->user(), $data['motif']));
+    }
+
     public function store(StoreDepenseRequest $request, FinanceService $finances)
     {
         $depense = $finances->enregistrerDepense($request->user(), $request->validated());

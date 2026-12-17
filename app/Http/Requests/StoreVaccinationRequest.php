@@ -9,7 +9,8 @@ class StoreVaccinationRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()->can('programmerVaccination', $this->route('lot'));
+        return $this->user()->can('programmerVaccination', $this->route('lot'))
+            && $this->route('lot')->statut === 'en_cours';
     }
 
     public function rules(): array
@@ -21,7 +22,8 @@ class StoreVaccinationRequest extends FormRequest
                 'required',
                 Rule::exists('intrants', 'id')
                     ->where('exploitation_id', $this->user()->exploitation_id)
-                    ->where('categorie', 'vaccin'),
+                    ->where('categorie', 'vaccin')
+                    ->where('actif', true),
             ],
             'age_prevu_jours' => [
                 'required',

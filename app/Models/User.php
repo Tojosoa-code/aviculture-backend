@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Laravel\Sanctum\HasApiTokens;
 use App\Enums\Role;
 
-#[Fillable(['name', 'email', 'password', 'exploitation_id', 'role'])]
+#[Fillable(['name', 'email', 'password', 'exploitation_id', 'role', 'actif'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -30,6 +30,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'actif' => 'boolean',
             'role' => Role::class,
         ];
     }

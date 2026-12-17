@@ -9,14 +9,16 @@ class StoreActiviteRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()->can('view', $this->route('lot'));
+        return $this->user()->can('view', $this->route('lot'))
+            && $this->route('lot')->statut === 'en_cours';
     }
 
     public function rules(): array
     {
         $intrantsAutorises = fn ($q) => $q
             ->where('exploitation_id', $this->user()->exploitation_id)
-            ->where('categorie', '!=', 'vaccin');
+            ->where('categorie', '!=', 'vaccin')
+            ->where('actif', true);
 
         return [
             'type' => ['required', Rule::in(['alimentation', 'nettoyage', 'pesee', 'soins', 'entretien', 'autre'])],

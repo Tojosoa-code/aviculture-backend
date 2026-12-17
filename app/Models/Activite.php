@@ -14,6 +14,7 @@ class Activite extends Model
     protected function casts(): array
     {
         return [
+            'annulee_at' => 'datetime',
             'date' => 'date',
             'cout' => 'decimal:2',
         ];

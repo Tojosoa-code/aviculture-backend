@@ -18,6 +18,11 @@ class LotPolicy
         return $user->hasRole(Role::Administrateur, Role::Responsable);
     }
 
+    public function cloturer(User $user, Lot $lot): bool
+    {
+        return $this->view($user, $lot) && $user->hasRole(Role::Administrateur, Role::Responsable);
+    }
+
     public function programmerVaccination(User $user, Lot $lot): bool
     {
         return $this->view($user, $lot)

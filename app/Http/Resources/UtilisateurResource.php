@@ -14,6 +14,7 @@ class UtilisateurResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'role' => $this->role->value,
+            'actif' => (bool) $this->actif,
         ];
     }
 }

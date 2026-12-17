@@ -76,4 +76,27 @@ class VaccinationService
             return $vaccination;
         });
     }
+
+    public function annuler(Vaccination $vaccination, User $user): Vaccination
+    {
+        return DB::transaction(function () use ($vaccination, $user) {
+            $vaccination = Vaccination::whereKey($vaccination->id)->lockForUpdate()->firstOrFail();
+            if ($vaccination->lot->batiment->exploitation_id !== $user->exploitation_id) {
+                abort(404);
+            }
+            if ($vaccination->date_realisee !== null || $vaccination->rang !== null || $vaccination->empreinte !== null) {
+                throw ValidationException::withMessages([
+                    'vaccination' => ['Une vaccination réalisée et signée ne peut pas être annulée.'],
+                ]);
+            }
+            if ($vaccination->statut === 'annule') {
+                throw ValidationException::withMessages(['vaccination' => ['Cette vaccination est déjà annulée.']]);
+            }
+
+            $vaccination->update(['statut' => 'annule']);
+            DB::afterCommit(fn () => $this->dashboard->invalider($vaccination->lot->batiment->exploitation_id));
+            return $vaccination;
+        });
+    }
+
 }

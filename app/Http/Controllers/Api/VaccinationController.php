@@ -36,6 +36,12 @@ class VaccinationController extends Controller
         return new VaccinationResource($vaccination->load('intrant'));
     }
 
+    public function annuler(\Illuminate\Http\Request $request, Vaccination $vaccination, VaccinationService $service)
+    {
+        \Illuminate\Support\Facades\Gate::authorize('gerer-lots');
+        return new VaccinationResource($service->annuler($vaccination, $request->user())->load('intrant'));
+    }
+
     public function realiser(RealiserVaccinationRequest $request, Vaccination $vaccination, VaccinationService $service)
     {
         $vaccination = $service->realiser(

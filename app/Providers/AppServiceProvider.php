@@ -22,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::define('gerer-lots', fn (User $user) => $user->hasRole(Role::Administrateur, Role::Responsable));
         Gate::define('gerer-finances', fn (User $user) => $user->hasRole(Role::Administrateur, Role::Responsable));
     }
 }

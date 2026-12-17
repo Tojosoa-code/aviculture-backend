@@ -65,6 +65,23 @@ class BatimentService
         });
     }
 
+
+    public function supprimer(Batiment $batiment): void
+    {
+        DB::transaction(function () use ($batiment) {
+            $batiment = Batiment::whereKey($batiment->id)->lockForUpdate()->firstOrFail();
+            if ($batiment->lots()->exists()) {
+                throw ValidationException::withMessages([
+                    'batiment' => ['Ce bâtiment possède un historique de lots. Mettez-le hors service plutôt que de le supprimer.'],
+                ]);
+            }
+
+            $exploitationId = $batiment->exploitation_id;
+            $batiment->delete();
+            DB::afterCommit(fn () => $this->dashboard->invalider($exploitationId));
+        });
+    }
+
     private function verifierCapaciteTotale(Exploitation $exploitation, int $capacite, ?int $exclureId): void
     {
         $autres = (int) $exploitation->batiments()

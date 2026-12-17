@@ -17,6 +17,9 @@ class ActiviteResource extends JsonResource
             'description' => $this->description,
             'cout' => (float) $this->cout,
             'par' => $this->whenLoaded('user', fn () => $this->user->name),
+            'annulee_at' => $this->annulee_at?->toDateTimeString(),
+            'motif_annulation' => $this->motif_annulation,
+            'peut_annuler' => $this->annulee_at === null && ! $this->vaccination()->exists(),
         ];
     }
 }

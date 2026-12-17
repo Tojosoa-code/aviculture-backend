@@ -20,7 +20,7 @@ class AuthController extends Controller
 
         $user = User::where('email', $data['email'])->first();
 
-        if (! $user || ! Hash::check($data['password'], $user->password)) {
+        if (! $user || ! $user->actif || ! Hash::check($data['password'], $user->password)) {
             throw ValidationException::withMessages([
                 'email' => ['Identifiants incorrects.'],
             ]);
@@ -48,7 +48,7 @@ class AuthController extends Controller
 
     private function profil(User $user): array
     {
-        return $user->only(['id', 'name', 'email', 'role', 'exploitation_id'])
+        return $user->only(['id', 'name', 'email', 'role', 'exploitation_id', 'actif'])
             + ['exploitation' => $user->exploitation?->nom];
     }
 }

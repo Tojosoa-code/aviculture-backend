@@ -19,9 +19,22 @@ class StockService
     TypeMouvement $type,
     float $quantite,
     ?Activite $activite = null,
+    ?MouvementStock $annulationDe = null,
   ): MouvementStock {
-    return DB::transaction(function () use ($intrant, $type, $quantite, $activite) {
+    return DB::transaction(function () use ($intrant, $type, $quantite, $activite, $annulationDe) {
       $intrant = Intrant::whereKey($intrant->id)->lockForUpdate()->firstOrFail();
+
+      if (! $intrant->actif && $annulationDe === null) {
+        throw ValidationException::withMessages([
+          'intrant' => ['Cet intrant est archivé et ne peut plus recevoir de nouveaux mouvements.'],
+        ]);
+      }
+
+      if ($annulationDe && MouvementStock::where('annulation_de_id', $annulationDe->id)->exists()) {
+        throw ValidationException::withMessages([
+          'mouvement' => ['Ce mouvement a déjà été compensé.'],
+        ]);
+      }
 
       $ancien = (float) $intrant->quantite_disponible;
       $nouveau = round($ancien + $type->signe() * $quantite, 2);
@@ -39,6 +52,7 @@ class StockService
         'date' => now()->toDateString(),
         'type' => $type,
         'quantite' => $quantite,
+        'annulation_de_id' => $annulationDe?->id,
       ]);
 
       $seuil = (float) $intrant->seuil_minimum;

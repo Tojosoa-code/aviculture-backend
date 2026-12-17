@@ -16,6 +16,8 @@ class ProductionResource extends JsonResource
             'nature' => $this->nature,
             'quantite' => (float) $this->quantite,
             'unite' => $this->unite,
+            'annulee_at' => $this->annulee_at?->toDateTimeString(),
+            'motif_annulation' => $this->motif_annulation,
         ];
     }
 }

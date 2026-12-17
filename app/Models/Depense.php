@@ -12,6 +12,7 @@ class Depense extends Model
     protected function casts(): array
     {
         return [
+            'annulee_at' => 'datetime',
             'date' => 'date',
             'montant' => 'decimal:2',
         ];

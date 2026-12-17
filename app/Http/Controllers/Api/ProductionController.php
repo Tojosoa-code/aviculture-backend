@@ -20,6 +20,14 @@ class ProductionController extends Controller
         return ProductionResource::collection($productions);
     }
 
+    public function annuler(\Illuminate\Http\Request $request, \App\Models\Production $production, ProductionService $service)
+    {
+        \Illuminate\Support\Facades\Gate::authorize('gerer-lots');
+        abort_unless($production->lot->batiment->exploitation_id === $request->user()->exploitation_id, 404);
+        $data = $request->validate(['motif' => ['required', 'string', 'min:5', 'max:1000']]);
+        return new ProductionResource($service->annuler($production, $request->user(), $data['motif']));
+    }
+
     public function store(StoreProductionRequest $request, Lot $lot, ProductionService $service)
     {
         return new ProductionResource($service->enregistrer($lot, $request->validated()));

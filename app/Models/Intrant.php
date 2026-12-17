@@ -15,6 +15,7 @@ class Intrant extends Model
         'unite',
         'quantite_disponible',
         'seuil_minimum',
+        'actif',
     ];
 
     protected function casts(): array
@@ -22,6 +23,7 @@ class Intrant extends Model
         return [
             'quantite_disponible' => 'decimal:2',
             'seuil_minimum' => 'decimal:2',
+            'actif' => 'boolean',
         ];
     }
 

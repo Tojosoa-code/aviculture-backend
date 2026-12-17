@@ -24,6 +24,14 @@ class ActiviteController extends Controller
         return ActiviteResource::collection($activites);
     }
 
+    public function annuler(\Illuminate\Http\Request $request, \App\Models\Activite $activite, ActiviteService $service)
+    {
+        \Illuminate\Support\Facades\Gate::authorize('gerer-lots');
+        abort_unless($activite->lot->batiment->exploitation_id === $request->user()->exploitation_id, 404);
+        $data = $request->validate(['motif' => ['required', 'string', 'min:5', 'max:1000']]);
+        return new ActiviteResource($service->annuler($activite, $request->user(), $data['motif'])->load('user:id,name'));
+    }
+
     public function store(StoreActiviteRequest $request, Lot $lot, ActiviteService $service)
     {
         $activite = $service->enregistrer($lot, $request->user(), $request->validated());

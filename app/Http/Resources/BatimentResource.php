@@ -16,6 +16,7 @@ class BatimentResource extends JsonResource
             'capacite' => $this->capacite,
             'etat' => $this->etat,
             'lot_actif' => $this->whenLoaded('lots', fn () => $this->lots->first()?->nom),
+            'peut_supprimer' => ! $this->lots()->exists(),
         ];
     }
 }

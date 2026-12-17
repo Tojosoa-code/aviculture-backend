@@ -18,6 +18,11 @@ class BatimentPolicy
         return $user->hasRole(Role::Administrateur, Role::Responsable);
     }
 
+    public function delete(User $user, Batiment $batiment): bool
+    {
+        return $this->view($user, $batiment) && $this->create($user);
+    }
+
     public function update(User $user, Batiment $batiment): bool
     {
         return $this->view($user, $batiment) && $this->create($user);

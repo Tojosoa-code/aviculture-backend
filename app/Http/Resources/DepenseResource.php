@@ -16,6 +16,8 @@ class DepenseResource extends JsonResource
             'libelle' => $this->libelle,
             'montant' => (float) $this->montant,
             'categorie' => $this->categorie,
+            'annulee_at' => $this->annulee_at?->toDateTimeString(),
+            'motif_annulation' => $this->motif_annulation,
         ];
     }
 }

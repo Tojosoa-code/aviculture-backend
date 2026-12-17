@@ -21,6 +21,7 @@ class VaccinationResource extends JsonResource
             'date_realisee' => $this->date_realisee?->toDateString(),
             'statut' => $this->statut,
             'etat' => $this->etat,
+            'peut_annuler' => $this->date_realisee === null && $this->statut !== 'annule',
         ];
     }
 }

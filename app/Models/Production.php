@@ -12,6 +12,7 @@ class Production extends Model
     protected function casts(): array
     {
         return [
+            'annulee_at' => 'datetime',
             'date' => 'date',
             'quantite' => 'decimal:2',
         ];

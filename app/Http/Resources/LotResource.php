@@ -17,6 +17,7 @@ class LotResource extends JsonResource
             'effectif_initial' => $this->effectif_initial,
             'type_production' => $this->type_production,
             'statut' => $this->statut,
+            'peut_cloturer' => $this->statut === 'en_cours',
             'batiment' => $this->whenLoaded('batiment', fn() => [
                 'id' => $this->batiment->id,
                 'nom' => $this->batiment->nom,

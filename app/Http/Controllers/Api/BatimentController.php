@@ -27,6 +27,13 @@ class BatimentController extends Controller
         return new BatimentResource($service->creer($request->user(), $request->validated()));
     }
 
+    public function destroy(Batiment $batiment, BatimentService $service)
+    {
+        \Illuminate\Support\Facades\Gate::authorize('delete', $batiment);
+        $service->supprimer($batiment);
+        return response()->json(['message' => 'Bâtiment supprimé.']);
+    }
+
     public function update(UpdateBatimentRequest $request, Batiment $batiment, BatimentService $service)
     {
         return new BatimentResource($service->modifier($batiment, $request->validated()));

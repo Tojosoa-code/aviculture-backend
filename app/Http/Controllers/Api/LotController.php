@@ -31,6 +31,12 @@ class LotController extends Controller
         return new LotResource($lot->load('batiment'));
     }
 
+    public function cloturer(Request $request, Lot $lot, LotService $service)
+    {
+        Gate::authorize('cloturer', $lot);
+        return new LotResource($service->cloturer($lot->load('batiment'))->load('batiment'));
+    }
+
     public function store(StoreLotRequest $request, LotService $service)
     {
         $lot = $service->creer($request->validated());

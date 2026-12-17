@@ -16,6 +16,8 @@ class RecetteResource extends JsonResource
             'libelle' => $this->libelle,
             'montant' => (float) $this->montant,
             'source' => $this->source,
+            'annulee_at' => $this->annulee_at?->toDateTimeString(),
+            'motif_annulation' => $this->motif_annulation,
         ];
     }
 }

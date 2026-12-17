@@ -38,6 +38,7 @@ class DashboardService
     $aujourdhui = now()->toDateString();
 
     $stocks = $exploitation->intrants()
+      ->where('actif', true)
       ->orderBy('nom')
       ->get()
       ->map(fn($i) => [
@@ -68,6 +69,7 @@ class DashboardService
       ->count();
 
     $activites = Activite::whereHas('lot.batiment', $deLaFerme)
+      ->whereNull('annulee_at')
       ->with(['lot:id,nom', 'user:id,name'])
       ->latest('date')
       ->latest('id')
@@ -82,12 +84,12 @@ class DashboardService
       ->values()
       ->all();
 
-    $depenses = (float) $exploitation->depenses()->sum('montant');
-    $recettes = (float) Recette::whereHas('lot.batiment', $deLaFerme)->sum('montant');
+    $depenses = (float) $exploitation->depenses()->whereNull('annulee_at')->sum('montant');
+    $recettes = (float) Recette::whereHas('lot.batiment', $deLaFerme)->whereNull('annulee_at')->sum('montant');
 
     $margeParLot = $exploitation->lots()
-      ->withSum('recettes', 'montant')
-      ->withSum('depenses', 'montant')
+      ->withSum(['recettes as recettes_sum_montant' => fn ($q) => $q->whereNull('annulee_at')], 'montant')
+      ->withSum(['depenses as depenses_sum_montant' => fn ($q) => $q->whereNull('annulee_at')], 'montant')
       ->get()
       ->map(function ($lot) {
         $r = (float) $lot->recettes_sum_montant;
@@ -114,6 +116,7 @@ class DashboardService
     })->keyBy('mois');
 
     $exploitation->depenses()
+      ->whereNull('annulee_at')
       ->whereBetween('date', [$debutTendance, $finTendance])
       ->get(['date', 'montant'])
       ->each(function ($ligne) use ($mois) {
@@ -126,6 +129,7 @@ class DashboardService
       });
 
     Recette::whereHas('lot.batiment', $deLaFerme)
+      ->whereNull('annulee_at')
       ->whereBetween('date', [$debutTendance, $finTendance])
       ->get(['date', 'montant'])
       ->each(function ($ligne) use ($mois) {

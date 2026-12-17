@@ -16,6 +16,10 @@ class IntrantResource extends JsonResource
             'unite' => $this->unite,
             'quantite_disponible' => (float) $this->quantite_disponible,
             'seuil_minimum' => (float) $this->seuil_minimum,
+            'actif' => (bool) $this->actif,
+            'peut_supprimer' => (float) $this->quantite_disponible === 0.0
+                && ! $this->mouvementStocks()->exists()
+                && ! $this->vaccinations()->exists(),
         ];
     }
 }

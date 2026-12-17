@@ -43,4 +43,33 @@ class LotService
       return $lot;
     });
   }
+
+  public function cloturer(Lot $lot): Lot
+  {
+    return DB::transaction(function () use ($lot) {
+      $lot = Lot::whereKey($lot->id)->lockForUpdate()->firstOrFail();
+
+      if ($lot->statut !== 'en_cours') {
+        throw ValidationException::withMessages([
+          'lot' => ['Ce lot n’est pas actuellement en cours.'],
+        ]);
+      }
+
+      $vaccinationEnAttente = $lot->vaccinations()
+        ->whereNull('date_realisee')
+        ->where('statut', '!=', 'annule')
+        ->exists();
+
+      if ($vaccinationEnAttente) {
+        throw ValidationException::withMessages([
+          'lot' => ['Réalisez ou annulez les vaccinations programmées avant de clôturer ce lot.'],
+        ]);
+      }
+
+      $lot->update(['statut' => 'termine']);
+      DB::afterCommit(fn () => $this->dashboard->invalider($lot->batiment->exploitation_id));
+
+      return $lot;
+    });
+  }
 }
