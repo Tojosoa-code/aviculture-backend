@@ -81,7 +81,7 @@ class RegistreService
 
     public function signature(string $empreinte): string
     {
-        return hash_hmac('sha256', $empreinte, $this->cle());
+       return hash_hmac('sha256', $empreinte, $this->cle());
     }
 
     /**
